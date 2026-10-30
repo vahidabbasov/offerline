@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "offerline-mac",
+      "runtimeExecutable": "/Users/vakkush/Library/Application Support/Offerline/venv/bin/python",
+      "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload", "--reload-dir", "app"],
+      "port": 8000
+    },
+    {
       "name": "offerline",
       "runtimeExecutable": "C:\\Users\\vahid\\AppData\\Local\\Offerline\\venv\\Scripts\\python.exe",
       "runtimeArgs": ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000", "--reload", "--reload-dir", "app"],

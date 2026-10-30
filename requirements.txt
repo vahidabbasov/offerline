@@ -8,3 +8,4 @@ pypdf>=5.0
 python-docx>=1.1
 fpdf2
 mammoth
+truststore>=0.10

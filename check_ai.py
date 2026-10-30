@@ -49,7 +49,7 @@ def main() -> None:
         check_source("Adzuna", jobsearch.adzuna_ready(), jobsearch.adzuna, "Add ADZUNA_APP_ID and ADZUNA_APP_KEY to .env."),
         check_source("USAJOBS", jobsearch.usajobs_ready(), jobsearch.usajobs, "Add USAJOBS_API_KEY and USAJOBS_EMAIL to .env."),
     ]
-    print("\nAll set. Restart Offerline (close the window, run run.bat) to use the new keys." if all(results)
+    print("\nAll set. Restart Offerline (close its window, then run run.bat on Windows or sh run.command on a Mac) to use the new keys." if all(results)
           else "\nFix anything marked above, save .env, and run this check again.")
 
 
