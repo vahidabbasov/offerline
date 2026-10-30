@@ -1,0 +1,549 @@
+<title>Offerline Brand and Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Public+Sans:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column with wide breakout bands for the logo, palette and product preview. */
+:root {
+  --paper: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #15201F;
+  --muted: #5B6866;
+  --line: #DCE3E1;
+  --petrol: #1F4E5F;
+  --petrol-soft: #E3EDF0;
+  --marigold: #F2A93B;
+  --marigold-ink: #8A5400;
+  --good: #2E7D55;
+  --display: "Schibsted Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1615; --surface: #172120; --ink: #E5ECEA; --muted: #9AA8A5; --line: #2A3735;
+    --petrol: #79B6C8; --petrol-soft: #1C2F35; --marigold: #F5B85A; --marigold-ink: #F5B85A; --good: #6CC79A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1615; --surface: #172120; --ink: #E5ECEA; --muted: #9AA8A5; --line: #2A3735;
+  --petrol: #79B6C8; --petrol-soft: #1C2F35; --marigold: #F5B85A; --marigold-ink: #F5B85A; --good: #6CC79A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink);
+  font: 400 16px/1.6 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 48px 80px; display: grid; gap: 64px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; color: var(--muted); }
+section { display: grid; gap: 20px; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+
+/* Hero */
+.hero { display: grid; gap: 24px; }
+.brandrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brandrow svg { width: 64px; height: 64px; flex: none; }
+.wordmark { font: 800 clamp(2.6rem, 8vw, 4.4rem)/1 var(--display); letter-spacing: -0.035em; }
+.wordmark .o { color: var(--marigold); }
+.tagline { font: 700 clamp(1.3rem, 3vw, 1.7rem)/1.3 var(--display); max-width: 30ch; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.summary div { background: var(--surface); padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.summary b { font-family: var(--display); font-size: 1.05rem; }
+
+/* Name */
+.names { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.name { border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 6px; background: var(--surface); align-content: start; }
+.name.pick { border-color: var(--petrol); box-shadow: 0 0 0 1px var(--petrol); }
+.name .n { font: 800 1.5rem/1.1 var(--display); letter-spacing: -0.02em; }
+.chip { display: inline-block; font: 600 0.7rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 5px 8px; border-radius: 99px; background: var(--petrol-soft); color: var(--petrol); justify-self: start; }
+.chip.gold { background: color-mix(in srgb, var(--marigold) 22%, transparent); color: var(--marigold-ink); }
+
+/* Logo band */
+.band { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: grid; gap: 24px; }
+.logos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tile { border-radius: 10px; min-height: 170px; display: grid; place-items: center; padding: 20px; gap: 10px; }
+.tile.light { background: #F5F7F6; color: #15201F; }
+.tile.dark { background: #15201F; color: #F5F7F6; }
+.tile.brand { background: #1F4E5F; color: #FFFFFF; }
+.tile .cap { font: 400 0.75rem/1.3 var(--mono); opacity: 0.75; text-align: center; }
+.lockup { display: flex; align-items: center; gap: 10px; font: 800 1.9rem/1 var(--display); letter-spacing: -0.03em; }
+.lockup svg { width: 40px; height: 40px; }
+.sizes { display: flex; align-items: flex-end; gap: 18px; }
+.anatomy { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.anatomy div { display: grid; gap: 4px; }
+
+/* Palette */
+.palette { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.swatch { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.swatch i { display: block; height: 76px; }
+.swatch div { padding: 10px 12px; display: grid; gap: 2px; font-size: 0.85rem; }
+.swatch b { font-family: var(--display); font-size: 0.95rem; }
+
+/* Type */
+.typespec { display: grid; gap: 14px; }
+.typerow { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 14px; }
+.typerow > * { min-width: 0; }
+@media (max-width: 560px) { .typerow { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Voice */
+.voice { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.voice div { border-top: 3px solid var(--petrol); padding-top: 12px; display: grid; gap: 6px; }
+.say { font-size: 0.95rem; }
+.say s { color: var(--muted); }
+
+/* Product preview */
+.app { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }
+.appbar { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.appbar svg { width: 24px; height: 24px; }
+.appbar .t { font: 800 1.05rem/1 var(--display); }
+.appbar .stats { margin-left: auto; display: flex; gap: 14px; font: 400 0.8rem/1 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
+.appbar .stats b { color: var(--ink); }
+.boardscroll { overflow-x: auto; }
+.board { display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 12px; padding: 16px; min-width: 860px; }
+.col { display: grid; gap: 8px; align-content: start; }
+.col h4 { margin: 0 0 2px; font: 600 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: grid; gap: 6px; font-size: 0.85rem; }
+.card b { font-family: var(--display); font-size: 0.92rem; line-height: 1.25; }
+.card .meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font: 400 0.72rem/1.2 var(--mono); }
+.fit { font: 600 0.7rem/1 var(--mono); padding: 4px 6px; border-radius: 5px; font-variant-numeric: tabular-nums; }
+.fit.hi { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.fit.mid { background: color-mix(in srgb, var(--marigold) 22%, transparent); color: var(--marigold-ink); }
+.card.offer { border-color: var(--marigold); box-shadow: inset 3px 0 0 var(--marigold); }
+.example-note { padding: 0 16px 14px; font: 400 0.75rem/1.3 var(--mono); color: var(--muted); }
+
+/* Add job fallback */
+.addjob { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: start; }
+.addjob > * { min-width: 0; }
+.dialog { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px; }
+.field { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: 400 0.85rem/1.4 var(--mono); color: var(--muted); background: var(--paper); overflow-wrap: anywhere; }
+.field.area { min-height: 92px; }
+.notice { border-left: 3px solid var(--marigold); background: color-mix(in srgb, var(--marigold) 12%, transparent); border-radius: 0 8px 8px 0; padding: 12px 14px; display: grid; gap: 6px; font-size: 0.9rem; }
+.notice b { font-family: var(--display); }
+.btn { justify-self: start; background: var(--petrol); color: var(--surface); font: 600 0.9rem/1 var(--body); padding: 10px 16px; border-radius: 8px; }
+.reasons { display: grid; gap: 10px; }
+.reasons div { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* Cover letter */
+.tones { display: flex; gap: 6px; flex-wrap: wrap; }
+.tone { font: 600 0.75rem/1 var(--body); padding: 7px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.tone.on { background: var(--petrol); border-color: var(--petrol); color: var(--surface); }
+.letter { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; background: var(--paper); display: grid; gap: 10px; font-size: 0.86rem; line-height: 1.55; }
+.toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+.tbtn { font: 600 0.78rem/1 var(--body); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--line); background: var(--surface); }
+.tbtn.main { background: var(--petrol); border-color: var(--petrol); color: var(--surface); }
+.counter { font: 400 0.75rem/1.3 var(--mono); color: var(--muted); }
+.three { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.pos { color: var(--good); font-weight: 600; }
+
+/* Features */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; }
+th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 600 0.72rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.phase { font: 600 0.7rem/1 var(--mono); padding: 4px 7px; border-radius: 99px; white-space: nowrap; }
+.p1 { background: var(--petrol); color: var(--surface); }
+.p2 { background: var(--petrol-soft); color: var(--petrol); }
+.p3 { border: 1px solid var(--line); color: var(--muted); }
+
+/* Plan blocks */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: var(--surface); display: grid; gap: 10px; align-content: start; }
+.box.feature { border-color: var(--petrol); }
+.price { font: 800 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.price small { font: 400 0.9rem var(--body); color: var(--muted); }
+ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+li { max-width: 62ch; }
+.steps { list-style: none; padding: 0; display: grid; gap: 0; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); max-width: none; }
+.steps li::before { content: counter(s); font: 800 1.3rem/1 var(--display); color: var(--petrol); }
+.steps li > div { display: grid; gap: 4px; min-width: 0; }
+.steps .when { font: 400 0.75rem/1 var(--mono); color: var(--muted); }
+.callout { border-left: 3px solid var(--marigold); padding: 4px 0 4px 16px; }
+footer { border-top: 1px solid var(--line); padding-top: 20px; color: var(--muted); font-size: 0.85rem; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mark" viewBox="0 0 48 48">
+      <rect width="48" height="48" rx="12" fill="#1F4E5F"/>
+      <polyline points="10,35 19,27 28,30 37,14" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="10" cy="35" r="2.8" fill="#FFFFFF"/>
+      <circle cx="19" cy="27" r="2.8" fill="#FFFFFF"/>
+      <circle cx="28" cy="30" r="2.8" fill="#FFFFFF"/>
+      <circle cx="37" cy="14" r="5" fill="#F2A93B"/>
+    </symbol>
+    <symbol id="mark-flat" viewBox="0 0 48 48">
+      <polyline points="6,38 17,28 28,32 40,12" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="6" cy="38" r="3" fill="currentColor"/>
+      <circle cx="17" cy="28" r="3" fill="currentColor"/>
+      <circle cx="28" cy="32" r="3" fill="currentColor"/>
+      <circle cx="40" cy="12" r="5.5" fill="#F2A93B"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">Brand book and business plan · Draft 1 · October 2026</span>
+    <div class="brandrow">
+      <svg role="img" aria-label="Offerline logo"><use href="#mark"/></svg>
+      <span class="wordmark"><span class="o">o</span>fferline</span>
+    </div>
+    <p class="tagline">Every application, one line to the offer.</p>
+    <p class="lede">Offerline is a job-search assistant for anyone looking for work, in any field: nurses, drivers, teachers, accountants, retail managers, engineers and everyone in between. It keeps every application in one place, uses AI to check how well each posting fits your resume, writes your cover letters and follow-ups, and shows you which parts of your search are working.</p>
+    <div class="summary">
+      <div><span class="eyebrow">Problem</span><b>Job hunts live in 6 tabs and a spreadsheet</b><span class="muted">People lose track of follow-ups and never learn why they get no replies.</span></div>
+      <div><span class="eyebrow">Product</span><b>A board, a fit check and a dashboard</b><span class="muted">Track, tailor and measure in one app.</span></div>
+      <div><span class="eyebrow">First user</span><b>You</b><span class="muted">Built for your own search first, then opened to others.</span></div>
+      <div><span class="eyebrow">Model</span><b>Free tracker, paid AI</b><span class="muted">The board and 3 cover letters a week are free. Unlimited AI is a paid plan.</span></div>
+    </div>
+  </header>
+
+  <section>
+    <span class="eyebrow">01 · Name</span>
+    <h2>The name: Offerline</h2>
+    <p>A job search is a line from "saved" to "offer". The name says where the line ends, and it's short, easy to spell and easy to say. It also fits the logo: a line that rises through each stage to a gold point.</p>
+    <div class="names">
+      <div class="name pick"><span class="chip">Recommended</span><span class="n">Offerline</span><span class="muted">Clear goal, plain words, and it works for both the app name and a domain like offerline.app.</span></div>
+      <div class="name"><span class="chip gold">Backup</span><span class="n">Hirepath</span><span class="muted">Also clear, but "hire" is the employer's side. More likely to be taken already.</span></div>
+      <div class="name"><span class="chip gold">Backup</span><span class="n">Applyboard</span><span class="muted">Describes the board exactly but sounds like a feature, not a brand.</span></div>
+    </div>
+    <p class="callout muted">Before we commit, check that the name and domain are free: search the USPTO trademark database, the app stores and a domain registrar. If Offerline is taken, Hirepath is next.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">02 · Logo</span>
+    <h2>A line that rises to the offer</h2>
+    <div class="band">
+      <div class="logos">
+        <div class="tile light">
+          <div class="lockup"><svg aria-hidden="true"><use href="#mark"/></svg>offerline</div>
+          <span class="cap">Primary lockup on light</span>
+        </div>
+        <div class="tile dark">
+          <div class="lockup"><svg aria-hidden="true" style="color:#F5F7F6"><use href="#mark-flat"/></svg>offerline</div>
+          <span class="cap">Flat mark on dark</span>
+        </div>
+        <div class="tile brand">
+          <div class="sizes">
+            <svg width="64" height="64" aria-hidden="true" style="color:#fff"><use href="#mark-flat"/></svg>
+            <svg width="32" height="32" aria-hidden="true" style="color:#fff"><use href="#mark-flat"/></svg>
+            <svg width="16" height="16" aria-hidden="true" style="color:#fff"><use href="#mark-flat"/></svg>
+          </div>
+          <span class="cap">Readable at 64, 32 and 16 px</span>
+        </div>
+        <div class="tile light">
+          <svg width="88" height="88" aria-hidden="true"><use href="#mark"/></svg>
+          <span class="cap">App icon and favicon</span>
+        </div>
+      </div>
+      <div class="anatomy">
+        <div><h3>Three white points</h3><p class="muted">The stages you move through: saved, applied, interview. The middle dip is real. Searches don't go straight up.</p></div>
+        <div><h3>One gold point</h3><p class="muted">The offer. Gold appears only where something succeeds, in the logo and in the app.</p></div>
+        <div><h3>Lowercase wordmark</h3><p class="muted">Friendly and calm. The "o" is gold in large headers only; at small sizes the wordmark is one color.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">03 · Color</span>
+    <h2>Calm blue for the work, gold for the wins</h2>
+    <p>A job search is stressful. The app should feel steady, like a well-run control room, so most of the screen is quiet neutrals and petrol blue. Gold is saved for offers and good news.</p>
+    <div class="palette">
+      <div class="swatch"><i style="background:#1F4E5F"></i><div><b>Petrol</b><span class="mono">#1F4E5F</span><span class="muted">Brand, buttons, links</span></div></div>
+      <div class="swatch"><i style="background:#F2A93B"></i><div><b>Marigold</b><span class="mono">#F2A93B</span><span class="muted">Offers and wins only</span></div></div>
+      <div class="swatch"><i style="background:#15201F"></i><div><b>Ink</b><span class="mono">#15201F</span><span class="muted">Text, dark mode base</span></div></div>
+      <div class="swatch"><i style="background:#F5F7F6"></i><div><b>Paper</b><span class="mono">#F5F7F6</span><span class="muted">App background</span></div></div>
+      <div class="swatch"><i style="background:#2E7D55"></i><div><b>Signal green</b><span class="mono">#2E7D55</span><span class="muted">Strong fit, replies</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">04 · Type</span>
+    <h2>Typography</h2>
+    <div class="typespec">
+      <div class="typerow"><span class="eyebrow">Display</span><span style="font:800 1.8rem/1.1 var(--display);letter-spacing:-0.02em">Schibsted Grotesk · Interview on Thursday</span></div>
+      <div class="typerow"><span class="eyebrow">Body</span><span>Public Sans. Built for government websites, it stays clear at small sizes and in long forms, which is most of this app.</span></div>
+      <div class="typerow"><span class="eyebrow">Data</span><span class="mono">JetBrains Mono · Applied 14 · Replies 4 · 29%</span></div>
+    </div>
+    <p class="muted">All three are free Google Fonts, so they cost nothing to use in the app or on the website.</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">05 · Voice</span>
+    <h2>How Offerline talks</h2>
+    <div class="voice">
+      <div><h3>Plain and direct</h3><p class="say">"You haven't heard back from 3 jobs in 10 days. Follow up?" <br><s>"Uh oh! Looks like some applications need love!"</s></p></div>
+      <div><h3>Honest about fit</h3><p class="say">"Fit 58. The posting asks for 2 years of sales experience, and your resume shows 1." <br><s>"Great match! You've got this!"</s></p></div>
+      <div><h3>Calm, never pushy</h3><p class="say">"Nice work this week: 6 applications, 2 replies." <br><s>"You're falling behind your goal!"</s></p></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">06 · Product</span>
+    <h2>What the app looks like</h2>
+    <p>The home screen is the board. Each card is one job, and you drag it to the next column as things move. The fit score on each card comes from the AI check.</p>
+    <div class="app">
+      <div class="appbar">
+        <svg aria-hidden="true"><use href="#mark"/></svg><span class="t">offerline</span>
+        <span class="stats"><span>This week <b>6</b> applied</span><span>Reply rate <b>29%</b></span><span>Follow-ups due <b>3</b></span></span>
+      </div>
+      <div class="boardscroll">
+        <div class="board">
+          <div class="col"><h4>Saved <span>3</span></h4>
+            <div class="card"><b>Registered Nurse, ER</b><span class="muted">Fairfax, VA · Night shift</span><div class="meta"><span>Saved 2d ago</span><span class="fit hi">Fit 86</span></div></div>
+            <div class="card"><b>Junior Accountant</b><span class="muted">Remote</span><div class="meta"><span>Saved 4d ago</span><span class="fit mid">Fit 61</span></div></div>
+          </div>
+          <div class="col"><h4>Applied <span>8</span></h4>
+            <div class="card"><b>Marketing Coordinator</b><span class="muted">Arlington, VA · Hybrid</span><div class="meta"><span>Follow up today</span><span class="fit hi">Fit 79</span></div></div>
+            <div class="card"><b>Warehouse Supervisor</b><span class="muted">Columbia, MD · Day shift</span><div class="meta"><span>Applied 6d ago</span><span class="fit hi">Fit 74</span></div></div>
+          </div>
+          <div class="col"><h4>Interview <span>2</span></h4>
+            <div class="card"><b>Data Center Technician</b><span class="muted">Ashburn, VA · On-site</span><div class="meta"><span>Thu 10:00</span><span class="fit hi">Fit 83</span></div></div>
+          </div>
+          <div class="col"><h4>Offer <span>1</span></h4>
+            <div class="card offer"><b>5th Grade Teacher</b><span class="muted">Reston, VA</span><div class="meta"><span>Reply by Nov 5</span><span class="fit hi">Fit 77</span></div></div>
+          </div>
+        </div>
+      </div>
+      <p class="example-note">Example data, for illustration only.</p>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">06b · Adding a job</span>
+    <h2>When a link can't be read</h2>
+    <p>Most job links work. Some sites block other apps from opening their pages. When that happens, Offerline says why in plain words and asks for the job text instead, so the user is never stuck.</p>
+    <div class="addjob">
+      <div class="dialog" aria-label="Example of the Add job window after a link fails">
+        <h3>Add a job</h3>
+        <div class="field">https://www.linkedin.com/jobs/view/4012…</div>
+        <div class="notice">
+          <b>We couldn't open this LinkedIn job.</b>
+          <span>LinkedIn blocks other apps from reading its job pages. Open the posting, copy the job description, and paste it below. Everything else works the same.</span>
+        </div>
+        <div class="field area">Paste the job description here…</div>
+        <span class="btn">Add job</span>
+      </div>
+      <div class="reasons">
+        <h3>The message names the real reason</h3>
+        <div><b>Site blocks apps</b><span class="muted">"LinkedIn blocks other apps from reading its job pages."</span></div>
+        <div><b>Page needs sign-in</b><span class="muted">"This page asks you to sign in, so we can't see the job."</span></div>
+        <div><b>Job was removed</b><span class="muted">"This posting no longer exists. It may have been filled or taken down."</span></div>
+        <div><b>Not a job page</b><span class="muted">"We couldn't find a job description on this page. Check the link."</span></div>
+        <div><b>Any other error</b><span class="muted">"We couldn't read this link. Paste the job text below instead."</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">06c · Cover letters</span>
+    <h2>A one-page cover letter in one click</h2>
+    <p>On any job card, the user clicks <b>Write cover letter</b>. Offerline already has their CV and the job description, so it writes a letter for that exact job in about 10 seconds. The user reads it, adjusts it, and downloads it.</p>
+    <div class="addjob">
+      <div class="dialog" aria-label="Example of the cover letter window">
+        <h3>Cover letter · Marketing Coordinator</h3>
+        <div class="tones"><span class="tone on">Professional</span><span class="tone">Warm</span><span class="tone">Direct</span></div>
+        <div class="letter">
+          <span>Dear Hiring Manager,</span>
+          <span>I'm applying for the Marketing Coordinator role in Arlington. In two years at a regional retailer I've run our email newsletter for 18,000 subscribers, planned six in-store events, and grown our Instagram following by 40%.</span>
+          <span>Your posting asks for social media planning, event support and clear writing. That is most of my current job, and I'm now taking a Google Ads course to help with paid campaigns too.</span>
+          <span>I'd welcome the chance to talk about how I can help your team. Thank you for your time.</span>
+          <span>Jordan Lee</span>
+        </div>
+        <div class="toolbar"><span class="tbtn">Shorter</span><span class="tbtn">More formal</span><span class="tbtn">Rewrite</span><span class="tbtn main">Download .docx</span></div>
+        <span class="counter">2 of 3 free letters left this week · resets Monday · Example letter</span>
+      </div>
+      <div class="reasons">
+        <h3>Rules every letter follows</h3>
+        <div><b>One page</b><span class="muted">250 to 350 words. Short enough that a recruiter actually reads it.</span></div>
+        <div><b>Only true facts</b><span class="muted">It uses only what's in the CV. It never invents jobs, degrees, numbers or certifications.</span></div>
+        <div><b>Built from the fit check</b><span class="muted">The middle paragraph uses the 2 or 3 strongest matches between the CV and the posting.</span></div>
+        <div><b>Honest about gaps</b><span class="muted">It mentions a missing skill only when the CV shows the user is working on it.</span></div>
+        <div><b>Saved on the job card</b><span class="muted">The user always knows which letter went to which company.</span></div>
+        <div><b>The user sends it</b><span class="muted">Offerline never sends anything by itself.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">07 · Features</span>
+    <h2>What it does, and when</h2>
+    <p>We build in three phases. Phase 1 is everything you need to run your own search. Each later phase only starts once the one before it works.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Feature</th><th>What it does</th><th>Phase</th></tr></thead>
+        <tbody>
+          <tr><td>Job board</td><td>Add jobs, move them through Saved, Applied, Interview, Offer and Closed. Notes, links, salary, contacts.</td><td><span class="phase p1">1 · MVP</span></td></tr>
+          <tr><td>Quick add</td><td>Paste a job posting's link or text and the title, company and location fill in by themselves. If a link can't be read, the app explains why and asks for the job text instead.</td><td><span class="phase p1">1 · MVP</span></td></tr>
+          <tr><td>Follow-up reminders</td><td>Flags jobs with no reply after a set number of days.</td><td><span class="phase p1">1 · MVP</span></td></tr>
+          <tr><td>AI fit check</td><td>Compares a posting to your resume: a score from 0 to 100, missing skills, and what to highlight.</td><td><span class="phase p1">1 · MVP</span></td></tr>
+          <tr><td>Cover letters</td><td>A one-page letter for each job, written from your CV and the posting. Tone options, quick rewrites, Word download. 3 free a week.</td><td><span class="phase p1">1 · MVP</span></td></tr>
+          <tr><td>Accounts and sync</td><td>Sign in from any device. Needed before other people can use it, and before email features work.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Resume tailoring</td><td>For one job, suggests 3 to 5 changes to your CV: what to move up, which words from the posting to use, what to cut. Uses only what's true in your CV.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Follow-up email drafts</td><td>When a reminder fires, one click writes a short, polite follow-up to the recruiter. You copy it and send it yourself.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Thank-you notes</td><td>After an interview, writes a thank-you note from your interview notes and the interviewer's name.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Weekly email summary</td><td>Every Monday: what you did last week, replies you got, and follow-ups due. Easy to turn off.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Weekly goal</td><td>Set a target like "8 applications a week" and see your progress on the board. Encouraging, never guilt-tripping.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Job details and filters</td><td>Each job is tagged by work type (remote, hybrid, on-site), shift (day, night, weekend, on-call), pay (hourly or salary), and requirements (license, clearance, driving). Filter the board by any of them.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Dashboard</td><td>Applications per week, reply rate, and which kinds of jobs reply most.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Skill gaps</td><td>Counts the skills, licenses and certifications your saved jobs ask for most, so you know what to learn next, whether that's Excel, a CDL or a nursing certificate.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Referral reward</td><td>Invite a friend. When they sign up, you both get a free week of Pro.</td><td><span class="phase p2">2</span></td></tr>
+          <tr><td>Interview prep</td><td>The 10 questions this job is most likely to ask, drawn from the posting. Type your answer and get feedback on what to add or cut.</td><td><span class="phase p3">3</span></td></tr>
+          <tr><td>Company snapshot</td><td>A short summary of the employer: what it does, its size, where it's based, and recent news. Helps with letters and interviews.</td><td><span class="phase p3">3</span></td></tr>
+          <tr><td>Browser extension</td><td>Save a job from any job site with one click, including all its details.</td><td><span class="phase p3">3</span></td></tr>
+          <tr><td>Forward job emails</td><td>Each user gets a private address. Forward "application received" or "we'd like to interview you" emails to it and the right card moves by itself.</td><td><span class="phase p3">3</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">08 · Market</span>
+    <h2>Who it's for and why it's different</h2>
+    <div class="two">
+      <div class="box"><h3>Who uses it</h3>
+        <ul>
+          <li>Anyone looking for a job, in any field and at any level: healthcare, trades, retail, office, education, tech, logistics and more</li>
+          <li>New grads, career changers, and people returning to work</li>
+          <li>Anyone sending more applications than they can keep track of in their head</li>
+          <li>Later: career centers, colleges and job programs that want to help many people at once</li>
+        </ul>
+      </div>
+      <div class="box"><h3>Who else does this</h3>
+        <p>Job trackers and AI resume tools already exist, including Huntr, Teal and plain spreadsheets. Most are built for office and tech workers and assume you know how job searches work.</p>
+        <p class="muted">Offerline is made for everyone. The language is plain, it handles hourly and shift jobs as well as salaried ones, it understands licenses like RN or CDL, and it does the whole job in one place: track, tailor, write, follow up and prepare.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">09 · Money</span>
+    <h2>How it makes money</h2>
+    <p>Every AI action costs us a little in Claude API fees. So the plan follows one rule: a free user must cost almost nothing, and a paying user must cost much less than they pay.</p>
+    <div class="three">
+      <div class="box"><span class="eyebrow">Free</span><div class="price">$0</div>
+        <ul><li>Unlimited jobs, reminders, filters, weekly goal and summary email</li><li>3 cover letters and 3 fit checks a week</li><li>1 resume tailoring a week</li><li>Unlimited follow-up emails and thank-you notes</li><li>Resets every Monday. Uses the fast AI model.</li></ul>
+      </div>
+      <div class="box feature"><span class="eyebrow">Pro</span><div class="price">$12 <small>per month</small></div>
+        <ul><li>Unlimited cover letters, fit checks and resume tailoring</li><li>Interview prep and company snapshots</li><li>Best AI model for better writing</li><li>Dashboard, skill gaps, Word or PDF download</li><li>Fair use: 300 AI actions a month</li></ul>
+      </div>
+      <div class="box"><span class="eyebrow">Job Hunt Pass</span><div class="price">$29 <small>for 3 months</small></div>
+        <ul><li>Everything in Pro</li><li>Works out to under $10 a month</li><li>Most job searches take 3 months or more</li><li>One payment, doesn't renew by itself</li></ul>
+      </div>
+    </div>
+
+    <h3>What each AI action costs us</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Action</th><th>AI model</th><th>Size in tokens</th><th class="num">Our cost</th></tr></thead>
+        <tbody>
+          <tr><td>Cover letter, Pro</td><td>Claude Sonnet 5.5</td><td>~4,000 in (CV, posting, rules), ~2,000 out</td><td class="num">~$0.03</td></tr>
+          <tr><td>Fit check, Pro</td><td>Claude Sonnet 5.5</td><td>~4,000 in, ~1,800 out</td><td class="num">~$0.03</td></tr>
+          <tr><td>Resume tailoring, Pro</td><td>Claude Sonnet 5.5</td><td>~4,000 in, ~1,500 out</td><td class="num">~$0.03</td></tr>
+          <tr><td>Interview prep session, Pro</td><td>Claude Sonnet 5.5</td><td>10 questions plus feedback on 10 answers</td><td class="num">~$0.12</td></tr>
+          <tr><td>Company snapshot, Pro</td><td>Claude Sonnet 5.5 + web search</td><td>~3 searches, short summary</td><td class="num">~$0.05</td></tr>
+          <tr><td>Letter, fit check or tailoring, Free</td><td>Claude Haiku 5.5</td><td>Same size as Pro</td><td class="num">~$0.002</td></tr>
+          <tr><td>Follow-up, thank-you note, quick edit</td><td>Claude Haiku 5.5</td><td>~1,000 in, ~600 out</td><td class="num">~$0.001</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">A token is roughly ¾ of a word. Prices are Anthropic's API rates as of October 2026: Sonnet 5.5 costs $2 per million input tokens and $10 per million output tokens; Haiku 5.5 costs $0.10 and $0.50.</p>
+
+    <h3>Profit per user, per month</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>User</th><th class="num">Pays</th><th class="num">AI cost</th><th class="num">Card fee</th><th class="num">We keep</th></tr></thead>
+        <tbody>
+          <tr><td>Free, uses every free action</td><td class="num">$0</td><td class="num">$0.07</td><td class="num">$0</td><td class="num">−$0.07</td></tr>
+          <tr><td>Pro, typical (40 letters, 60 checks, 20 tailorings, 5 interview preps, 10 snapshots)</td><td class="num">$12.00</td><td class="num">$4.70</td><td class="num">$0.65</td><td class="num pos">$6.65</td></tr>
+          <tr><td>Pro, heavy (hits the 300-action cap)</td><td class="num">$12.00</td><td class="num">$9.00</td><td class="num">$0.65</td><td class="num pos">$2.35</td></tr>
+          <tr><td>Job Hunt Pass, typical (per month)</td><td class="num">$9.67</td><td class="num">$4.70</td><td class="num">$0.38</td><td class="num pos">$4.59</td></tr>
+          <tr><td>Referral: one free week of Pro</td><td class="num">$0</td><td class="num">~$1.10</td><td class="num">$0</td><td class="num">−$1.10</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Card fee assumes a typical 2.9% + $0.30 per payment. Even the heaviest Pro user stays profitable because of the 300-action cap. Follow-ups, thank-you notes and quick edits use the cheap model and don't count toward the cap. A referral costs about $1 in AI, far less than finding a new user through ads.</p>
+
+    <h3>What the business looks like</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Scenario</th><th class="num">Paying users</th><th class="num">Revenue</th><th class="num">All costs</th><th class="num">Profit</th></tr></thead>
+        <tbody>
+          <tr><td>Break-even (about 220 users)</td><td class="num">~9</td><td class="num">$108</td><td class="num">$108</td><td class="num">$0</td></tr>
+          <tr><td>1,000 users, 4% pay</td><td class="num">40</td><td class="num">$480</td><td class="num">$320</td><td class="num pos">$160</td></tr>
+          <tr><td>10,000 users, 4% pay</td><td class="num">400</td><td class="num">$4,800</td><td class="num">$2,960</td><td class="num pos">$1,840</td></tr>
+          <tr><td>100,000 users, 4% pay</td><td class="num">4,000</td><td class="num">$48,000</td><td class="num">$28,000</td><td class="num pos">$20,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">All costs include AI for free and paying users, card fees, and hosting, domain and email ($40 a month at the start, about $150 at 10,000 users, about $1,000 at 100,000). Opening the job market to every field makes the 100,000 row realistic, which a tech-only product couldn't reach as easily. 4% is a common share of free users who pay for apps like this; ours could be higher or lower.</p>
+
+    <div class="callout">
+      <h3>How we keep it profitable</h3>
+      <ul>
+        <li>Free users get the cheap, fast model. Pro gets the better one, which is a real reason to upgrade.</li>
+        <li>Weekly limits on free actions, and a "Rewrite" counts as a new letter.</li>
+        <li>Quick edits like Shorter or More formal use the cheap model, so they can stay unlimited.</li>
+        <li>The CV and the writing rules are sent the same way every time, so the API can reuse them at a lower price (prompt caching).</li>
+        <li>A fair-use cap of 300 AI actions a month on Pro, far more than a real job search needs.</li>
+        <li>Interview prep and company snapshots are Pro only. They cost the most, and they're the strongest reasons to upgrade.</li>
+        <li>We log the real cost of every AI action from day one and adjust limits or prices if the estimates are off.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">10 · Build plan</span>
+    <h2>The order we build it in</h2>
+    <ol class="steps">
+      <li><div><span class="when">Week 1</span><h3>Board that saves your jobs</h3><p class="muted">Python and FastAPI backend, a SQLite database, and a simple web page with the four columns. Runs on your computer.</p></div></li>
+      <li><div><span class="when">Week 2</span><h3>Quick add and reminders</h3><p class="muted">Paste a posting, fill in the fields, flag jobs that need a follow-up.</p></div></li>
+      <li><div><span class="when">Week 3</span><h3>AI fit check and cover letters</h3><p class="muted">Upload your resume once, then score any job against it and write a cover letter for it with the Claude API. Count free letters per week.</p></div></li>
+      <li><div><span class="when">Week 4</span><h3>Use it for real</h3><p class="muted">Run your own job search on it for two weeks. Fix whatever annoys you.</p></div></li>
+      <li><div><span class="when">Weeks 5 to 9</span><h3>Phase 2 and launch</h3><p class="muted">Accounts, payments, resume tailoring, follow-up and thank-you emails, weekly summary and goal, filters, dashboard, referrals. Put it online and invite 20 people from different fields to try it.</p></div></li>
+      <li><div><span class="when">Weeks 10 to 15</span><h3>Phase 3</h3><p class="muted">Interview prep, company snapshot, the browser extension, and email forwarding.</p></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="eyebrow">11 · Goals and risks</span>
+    <h2>How we'll know it's working</h2>
+    <div class="two">
+      <div class="box"><h3>Goals</h3>
+        <ul>
+          <li>You use it for every application for a month</li>
+          <li>20 testers from at least 5 different fields add 10 or more jobs each</li>
+          <li>Testers say fit scores match their own judgment most of the time</li>
+          <li>First paying user within 3 months of launch</li>
+        </ul>
+      </div>
+      <div class="box"><h3>Risks</h3>
+        <ul>
+          <li><b>AI scores feel wrong.</b> Always show the reasons, not only the number.</li>
+          <li><b>People stop after they get hired.</b> Expected. Price monthly and ask happy users to refer friends.</li>
+          <li><b>Resumes and forwarded emails are private data.</b> Store them securely, never share them, and let users delete everything.</li>
+          <li><b>AI writing sounds generic.</b> Build every letter and email from the user's real details, and always let them edit before sending.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Offerline · Draft 1 · Name, prices and timeline are proposals, open to change.</footer>
+</main>

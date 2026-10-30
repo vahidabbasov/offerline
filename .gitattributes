@@ -1,0 +1,6 @@
+# Normal line endings for every computer; Mac scripts must keep LF and Windows scripts CRLF.
+* text=auto
+*.command text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.tsv text eol=lf

@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offerline</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script>try { const t = localStorage.getItem("offerline-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand"><img src="/static/logo.svg" alt="" width="28" height="28"><span>offerline</span></div>
+      <nav class="nav" aria-label="Main">
+        <button class="nav-item on" data-view="board" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>
+          <span>Board</span><span class="nav-count" id="nav-jobs"></span>
+        </button>
+        <button class="nav-item" data-view="letters" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>
+          <span>Cover letters</span><span class="nav-count" id="nav-letters"></span>
+        </button>
+        <button class="nav-item" data-view="sources" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+          <span>Job Sources</span>
+        </button>
+        <button class="nav-item" data-view="cv" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h4"/></svg>
+          <span>My CV</span><span class="nav-dot" id="nav-cv-dot" title="Add your CV" hidden></span>
+        </button>
+        <button class="nav-item" data-view="profile" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <span>Profile</span>
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="plan-card" id="plan-card"></div>
+        <button class="me" id="me-button" type="button" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar" id="avatar" aria-hidden="true"></span>
+          <span class="me-text"><b id="me-name"></b><span id="me-email"></span></span>
+          <svg class="me-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 10 4-4 4 4M8 14l4 4 4-4"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main">
+      <header class="page-head">
+        <div>
+          <p class="eyebrow" id="today"></p>
+          <h1 id="page-title">Board</h1>
+        </div>
+        <div class="head-actions">
+          <label class="search" id="search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+            <input id="search" type="search" placeholder="Search jobs" aria-label="Search jobs">
+          </label>
+          <button class="btn primary" id="open-add" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add job
+          </button>
+        </div>
+      </header>
+
+      <!-- Board view -->
+      <section class="view" id="view-board">
+        <div id="setup" class="setup" hidden></div>
+        <div class="kpis" id="kpis"></div>
+        <div class="board-wrap"><div class="board" id="board"></div></div>
+      </section>
+
+      <!-- Cover letters view -->
+      <section class="view" id="view-letters" hidden>
+        <div id="letters-list" class="letters-list"></div>
+      </section>
+
+      <!-- Job Sources view -->
+      <section class="view sources" id="view-sources" hidden>
+        <form class="source-search" id="source-search" role="search" autocomplete="off">
+          <div class="ss-fields">
+            <label class="ss-field grow2">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></svg>
+              <span class="sr-only">What job</span>
+              <input id="ss-q" maxlength="80" placeholder="Job title or keywords, e.g. Registered Nurse">
+            </label>
+            <div class="ss-field ss-where" id="ss-where">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+              <label class="sr-only" for="ss-l">Where</label>
+              <input id="ss-l" maxlength="80" placeholder="City, state or ZIP" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ss-suggest">
+              <button class="ss-clear" id="ss-l-clear" type="button" aria-label="Clear location" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <ul class="ss-suggest" id="ss-suggest" role="listbox" hidden></ul>
+            </div>
+            <label class="ss-field ss-radius">
+              <span class="sr-only">Distance</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/></svg>
+              <select id="ss-radius">
+                <option value="5">5 miles</option><option value="10">10 miles</option><option value="25" selected>25 miles</option>
+                <option value="50">50 miles</option><option value="100">100 miles</option>
+              </select>
+            </label>
+            <button class="btn ss-go" id="ss-go" type="submit">Search jobs</button>
+          </div>
+          <div class="ss-modes">
+            <div class="segmented light" id="ss-mode" role="radiogroup" aria-label="Kind of job">
+              <button type="button" role="radio" data-mode="both" class="on" aria-checked="true">Near + remote</button>
+              <button type="button" role="radio" data-mode="near" aria-checked="false">Near me</button>
+              <button type="button" role="radio" data-mode="remote" aria-checked="false">Remote</button>
+            </div>
+            <span class="ss-note" id="ss-note">Searches several job sources at once and brings the results here.</span>
+          </div>
+        </form>
+
+        <section class="results" id="results" aria-live="polite" hidden>
+          <div class="results-head">
+            <div><h2 id="results-title"></h2><p class="muted small" id="results-sub"></p></div>
+            <div class="results-controls">
+              <label class="mini-select"><span class="sr-only">Posted</span>
+                <select id="r-days"><option value="0">Any time</option><option value="1">Past 24 hours</option><option value="3">Past 3 days</option><option value="7">Past week</option><option value="30">Past month</option></select>
+              </label>
+              <label class="mini-select"><span class="sr-only">Sort by</span>
+                <select id="r-sort"><option value="best">Best match</option><option value="new">Newest</option><option value="near">Closest</option><option value="pay">Highest pay</option></select>
+              </label>
+            </div>
+          </div>
+          <div class="source-pills" id="r-sources"></div>
+          <div id="r-notice"></div>
+          <div class="result-list" id="r-list"></div>
+          <div class="results-more"><button class="btn ghost" id="r-more" type="button" hidden>Show more jobs</button></div>
+        </section>
+
+        <div class="sites-head">
+          <div><h2 id="sites-title">Job sites to explore</h2><p class="muted small" id="sites-sub">Big boards, niche sites and government jobs, all in one place.</p></div>
+        </div>
+        <div class="source-filters">
+          <div class="segmented" id="src-markets" role="radiogroup" aria-label="Where the jobs are"></div>
+          <div class="chip-row" id="src-cats" role="radiogroup" aria-label="Kind of site"></div>
+        </div>
+        <p class="muted small" id="src-count"></p>
+        <div class="source-grid" id="source-grid"></div>
+        <p class="muted small credit">Places from <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (CC BY 4.0). Search results link to the original postings on each source.</p>
+      </section>
+
+      <!-- My CV view -->
+      <section class="view page-narrow" id="view-cv" hidden>
+        <div class="cv-top">
+          <div>
+            <h2>Your CVs</h2>
+            <p class="muted">Keep a version for each kind of job. Offerline uses your <b>main CV</b> for fit checks and cover letters.</p>
+          </div>
+          <div class="row-actions">
+
+            <label class="btn primary file-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg>Upload CV<input id="cv-file" type="file" accept=".pdf,.docx,.txt,.md"></label>
+          </div>
+        </div>
+        <div id="cv-list" class="cv-list"></div>
+        <label class="dropzone" id="dropzone">
+          <input id="cv-drop-file" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Upload a CV">
+          <span class="dz-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></svg></span>
+          <b id="dz-title">Drop a CV here, or click to upload</b>
+          <span class="muted small">PDF, Word (.docx) or text, up to 10 MB. You can keep up to 10 CVs.</span>
+        </label>
+        <p class="muted small privacy-note">Your CVs are private. Only you can see them.</p>
+      </section>
+
+      <!-- Profile view -->
+      <section class="view page-narrow wide" id="view-profile" hidden>
+        <div class="profile-hero">
+          <button class="avatar-edit" id="avatar-edit" type="button" aria-label="Change picture">
+            <span class="avatar xl" id="profile-avatar" aria-hidden="true"></span>
+            <span class="avatar-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
+          </button>
+          <div class="hero-text">
+            <h2 id="hero-name"></h2>
+            <p class="muted" id="hero-headline"></p>
+            <div class="hero-badges" id="hero-badges"></div>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <form id="details-profile" class="profile-forms">
+            <div class="panel" id="panel-details">
+              <div class="panel-head"><h2>Your details</h2><p class="muted">These go at the top of every cover letter you download.</p></div>
+              <div class="form">
+                <div class="row2">
+                  <label>Full name<input id="p-name" maxlength="120" autocomplete="name"></label>
+                  <label>Headline<input id="p-headline" maxlength="120" placeholder="e.g. Registered Nurse"></label>
+                </div>
+                <div class="row2">
+                  <label>Email on letters<input id="p-email" type="email" maxlength="200" autocomplete="email"></label>
+                  <label>Phone<input id="p-phone" maxlength="60" autocomplete="tel"></label>
+                </div>
+                <div class="row3">
+                  <label class="span2">City<input id="p-city" maxlength="120" autocomplete="address-level2" placeholder="e.g. Fairfax"></label>
+                  <label>State<select id="p-state" autocomplete="address-level1"></select></label>
+                </div>
+                <label>LinkedIn or website<input id="p-linkedin" maxlength="300" placeholder="linkedin.com/in/yourname"></label>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-eligibility">
+              <div class="panel-head"><h2>Work eligibility</h2><p class="muted">Optional. Some employers look for this first. Leave it on "Don't show" if you'd rather not say.</p></div>
+              <div class="choice-chips" id="p-work_auth" role="radiogroup" aria-label="Work authorization"></div>
+              <div class="row2">
+                <label class="form-label">Security clearance
+                  <select id="p-clearance">
+                    <option value="">None or don't show</option>
+                    <option>Public Trust</option><option>Secret</option><option>Top Secret</option><option>TS/SCI</option>
+                  </select>
+                </label>
+                <label class="toggle-row"><input type="checkbox" id="p-relocate"><span class="switch" aria-hidden="true"></span><span>Open to relocation</span></label>
+              </div>
+            </div>
+
+            <div class="panel" id="panel-design">
+              <div class="panel-head"><h2>Letter design</h2><p class="muted">How the top of your downloaded letters looks. The preview updates as you go.</p></div>
+              <div class="design-group">
+                <span class="design-label">At the top of the letter</span>
+                <div class="design-toggles">
+                  <label class="toggle-row"><input type="checkbox" id="d-show_header"><span class="switch" aria-hidden="true"></span><span>Name and contact header</span></label>
+                  <label class="toggle-row"><input type="checkbox" id="d-show_date"><span class="switch" aria-hidden="true"></span><span>Today's date</span></label>
+                </div>
+                <span class="muted small" id="d-start-hint">Turn both off and your letter starts right at "Dear Hiring Manager," — handy when a site adds its own header.</span>
+              </div>
+              <div class="design-group">
+                <span class="design-label">Font</span>
+                <div class="font-cards" id="d-font" role="radiogroup" aria-label="Font"></div>
+              </div>
+              <div class="design-row">
+                <div class="design-group hdr-only">
+                  <span class="design-label">Accent color</span>
+                  <div class="swatches" id="d-accent" role="radiogroup" aria-label="Accent color"></div>
+                </div>
+                <div class="design-group hdr-only">
+                  <span class="design-label">Header</span>
+                  <div class="segmented" id="d-layout" role="radiogroup" aria-label="Header alignment"></div>
+                </div>
+                <div class="design-group">
+                  <span class="design-label">Text size</span>
+                  <div class="segmented" id="d-size" role="radiogroup" aria-label="Text size"></div>
+                </div>
+              </div>
+              <div class="design-toggles hdr-only">
+                <label class="toggle-row"><input type="checkbox" id="d-show_headline"><span class="switch" aria-hidden="true"></span><span>Show headline</span></label>
+                <label class="toggle-row"><input type="checkbox" id="d-show_extras"><span class="switch" aria-hidden="true"></span><span>Show work eligibility</span></label>
+                <label class="toggle-row"><input type="checkbox" id="d-show_rule"><span class="switch" aria-hidden="true"></span><span>Line under header</span></label>
+              </div>
+            </div>
+
+            <div class="save-bar" id="save-bar">
+              <span class="muted small" id="save-state">All changes saved</span>
+              <button class="btn ghost" id="profile-reset" type="button">Undo changes</button>
+              <button class="btn primary" type="submit" id="profile-save">Save profile</button>
+            </div>
+          </form>
+
+          <div class="letterhead-wrap" id="letterhead-wrap">
+            <div class="lh-head"><span class="eyebrow">Preview</span><button class="link-btn" id="preview-pdf" type="button">See a sample PDF</button></div>
+            <div class="letterhead" id="letterhead" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings view -->
+      <section class="view page-narrow settings" id="view-settings" hidden>
+        <div class="panel">
+          <div class="panel-head"><h2>Plan</h2><p class="muted">A testing switch until payments are built.</p></div>
+          <div class="plans" role="radiogroup" aria-label="Plan">
+            <label class="plan-option"><input type="radio" name="plan" value="free"><span><b>Free</b><span class="muted">3 cover letters and 3 fit checks a week</span></span><span class="price">$0</span></label>
+            <label class="plan-option"><input type="radio" name="plan" value="pro"><span><b>Pro</b><span class="muted">300 AI actions a month on the best model</span></span><span class="price">$12<small>/mo</small></span></label>
+          </div>
+          <div id="usage-meters" class="usage-meters"></div>
+          <details class="cost-details"><summary>AI cost details (for testing)</summary><div id="usage-box" class="usage-box"></div></details>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Appearance</h2></div>
+          <div class="setting-row">
+            <div><b>Theme</b><span class="muted small">Match your computer, or pick one.</span></div>
+            <div class="segmented" id="theme-picker" role="radiogroup" aria-label="Theme"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Sign-in and security</h2></div>
+          <div class="setting-rows">
+            <div class="setting-row">
+              <div><b>Email</b><span class="muted small" id="acct-email"></span></div>
+            </div>
+            <div class="setting-row">
+              <div><b>Sign-in method</b><span class="muted small" id="acct-method"></span></div>
+            </div>
+            <div class="setting-row">
+              <div><b>Password</b><span class="muted small" id="acct-password"></span></div>
+              <button class="btn ghost small" id="pw-toggle-form" type="button"></button>
+            </div>
+            <form id="password-form" class="form pw-form" hidden>
+              <label id="current-pw-label">Current password<input id="pw-current" type="password" autocomplete="current-password" maxlength="200"></label>
+              <div class="row2">
+                <label>New password<input id="pw-new" type="password" autocomplete="new-password" maxlength="200" placeholder="At least 8 characters"></label>
+                <label>Type it again<input id="pw-again" type="password" autocomplete="new-password" maxlength="200"></label>
+              </div>
+              <p class="muted small">Saving signs you out on your other devices. Forgot your current one? Sign out and choose "Forgot password?" on the sign-in page.</p>
+              <div class="row-actions"><button class="btn primary" id="pw-save" type="submit">Save password</button><button class="btn ghost" id="pw-cancel" type="button">Cancel</button></div>
+            </form>
+            <div class="setting-row">
+              <div><b>Sign out</b><span class="muted small">Sign out of Offerline on this device.</span></div>
+              <button class="btn ghost small" id="sign-out" type="button">Sign out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel danger-panel">
+          <div class="setting-row">
+            <div><b>Delete account</b><span class="muted small">Permanently delete your account, CV, jobs and letters.</span></div>
+            <button class="btn danger-ghost small" id="delete-account-toggle" type="button">Delete account</button>
+          </div>
+          <div id="delete-account" class="danger-zone" hidden>
+            <p>This can't be undone. Everything in your account is deleted right away.</p>
+            <label>Type your email address to confirm<input id="delete-confirm" autocomplete="off" maxlength="200"></label>
+            <div><button class="btn danger-solid" id="delete-account-btn" type="button">Delete my account forever</button></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Job detail panel -->
+  <aside class="drawer" id="drawer" aria-label="Job details" hidden>
+    <div class="drawer-head">
+      <span class="company-mark big" id="d-mark" aria-hidden="true"></span>
+      <div class="drawer-title">
+        <h2 id="d-title"></h2>
+        <p class="muted" id="d-sub"></p>
+      </div>
+      <button class="icon-btn" id="close-drawer" type="button" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-status">
+      <div class="stage-picker" id="stage-picker" role="radiogroup" aria-label="Stage"></div>
+      <span id="d-followup" class="followup" hidden>Time to follow up</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="details" class="tab on" type="button">Details</button>
+      <button role="tab" data-tab="fit" class="tab" type="button">Fit check</button>
+      <button role="tab" data-tab="letter" class="tab" type="button">Cover letter</button>
+    </nav>
+
+    <section class="tab-panel" id="tab-details">
+      <form id="details-form" class="form">
+        <div class="row2">
+          <label>Job title<input id="f-title" maxlength="200" required></label>
+          <label>Company<input id="f-company" maxlength="200"></label>
+        </div>
+        <div class="row2">
+          <label>Location<input id="f-location" maxlength="200"></label>
+          <label>Work type
+            <select id="f-work_type">
+              <option value="">Not set</option><option>On-site</option><option>Hybrid</option><option>Remote</option>
+            </select>
+          </label>
+        </div>
+        <div class="row2">
+          <label>Pay<input id="f-salary" maxlength="120" placeholder="e.g. $22/hour or $55,000/year"></label>
+          <label>Contact person<input id="f-contact" maxlength="200" placeholder="Recruiter or hiring manager"></label>
+        </div>
+        <div class="row2">
+          <label>Job link<input id="f-url" maxlength="2000" type="url"></label>
+          <label>Follow up after<span class="inline"><input id="f-follow_up_days" type="number" min="1" max="60"> days with no reply</span></label>
+        </div>
+        <label>Notes<textarea id="f-notes" rows="3" maxlength="10000" placeholder="Interview date, who you talked to, anything to remember"></textarea></label>
+        <label>Job description<textarea id="f-description" rows="10" maxlength="30000"></textarea></label>
+        <div class="form-actions">
+          <button class="btn primary" type="submit">Save changes</button>
+          <button class="btn danger-ghost" id="delete-job" type="button">Delete job</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tab-panel" id="tab-fit" hidden></section>
+    <section class="tab-panel" id="tab-letter" hidden></section>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- Add job -->
+  <dialog id="add-dialog" aria-labelledby="add-title">
+    <form id="add-form" class="form">
+      <div class="dialog-head">
+        <div><h2 id="add-title">Add a job</h2><p class="muted">Paste a link, or copy the job posting and paste the text.</p></div>
+        <button class="icon-btn" id="close-add" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <label>Job link
+        <span class="input-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+          <input id="add-url" type="url" placeholder="https://…" maxlength="2000">
+        </span>
+      </label>
+      <div id="add-notice" class="notice" hidden></div>
+      <label><span id="add-text-label">Or paste the job description</span><textarea id="add-text" rows="8" maxlength="30000" placeholder="Copy everything from the job posting and paste it here"></textarea></label>
+      <div class="form-actions"><span class="muted small">Company, pay, location and work type fill in automatically.</span><button class="btn primary" id="add-submit" type="submit">Add job</button></div>
+    </form>
+  </dialog>
+
+  <!-- First-time setup -->
+  <dialog id="setup-dialog" class="setup-dialog" aria-labelledby="setup-title">
+    <aside class="setup-side">
+      <div class="brand"><img src="/static/logo.svg" alt="" width="28" height="28"><span>offerline</span></div>
+      <ol class="setup-steps" id="setup-steps"></ol>
+      <p class="setup-side-note">You can change all of this later on your Profile page.</p>
+    </aside>
+    <div class="setup-main">
+      <div class="setup-progress" aria-hidden="true"><i id="setup-bar"></i></div>
+      <div class="setup-head">
+        <span class="eyebrow" id="setup-count"></span>
+        <h2 id="setup-title"></h2>
+        <p class="muted" id="setup-lede"></p>
+      </div>
+      <div class="setup-body" id="setup-body"></div>
+      <div class="setup-foot">
+        <button class="link-btn muted-link" id="setup-later" type="button">Finish later</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="setup-back" type="button">Back</button>
+        <button class="btn primary" id="setup-next" type="button">Next</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Yes / no -->
+  <dialog id="confirm-dialog" class="small-dialog" aria-labelledby="confirm-title">
+    <div class="confirm">
+      <h2 id="confirm-title"></h2>
+      <p class="muted" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button class="btn ghost" id="confirm-cancel" type="button">Cancel</button>
+        <button class="btn primary" id="confirm-ok" type="button">Continue</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Change picture -->
+  <dialog id="avatar-dialog" aria-labelledby="avatar-title">
+    <div class="form">
+      <div class="dialog-head">
+        <div><h2 id="avatar-title">Your picture</h2><p class="muted">Upload a photo, or pick a color for your initials.</p></div>
+        <button class="icon-btn" id="close-avatar" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="avatar-studio">
+        <span class="avatar xxl" id="avatar-preview" aria-hidden="true"></span>
+        <div class="stack">
+          <div class="row-actions">
+            <label class="btn primary file-btn">Upload photo<input id="avatar-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+            <button class="btn ghost" id="avatar-remove" type="button">Remove photo</button>
+          </div>
+          <span class="muted small">Square photos look best. It's shrunk to a small size before saving.</span>
+          <span class="eyebrow">Initials color</span>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Initials color"></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Keyboard shortcuts -->
+  <dialog id="keys-dialog" class="small-dialog" aria-labelledby="keys-title">
+    <div class="dialog-head">
+      <h2 id="keys-title">Keyboard shortcuts</h2>
+      <button class="icon-btn" id="close-keys" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <dl class="keys">
+      <dt><kbd>N</kbd></dt><dd>Add a job</dd>
+      <dt><kbd>/</kbd></dt><dd>Search your jobs</dd>
+      <dt><kbd>G</kbd> <kbd>B</kbd></dt><dd>Go to Board</dd>
+      <dt><kbd>G</kbd> <kbd>L</kbd></dt><dd>Go to Cover letters</dd>
+      <dt><kbd>G</kbd> <kbd>J</kbd></dt><dd>Go to Job Sources</dd>
+      <dt><kbd>G</kbd> <kbd>C</kbd></dt><dd>Go to My CV</dd>
+      <dt><kbd>G</kbd> <kbd>P</kbd></dt><dd>Go to Profile</dd>
+      <dt><kbd>G</kbd> <kbd>S</kbd></dt><dd>Go to Settings</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close a panel or menu</dd>
+      <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+    </dl>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="/static/sites.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
