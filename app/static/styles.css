@@ -678,3 +678,5 @@ kbd { font: 500 0.72rem/1 var(--mono); padding: 3px 6px; border-radius: 5px; bor
 #d-start-hint { max-width: 520px; }
 .main-tag { white-space: nowrap; }
 .chip.pay.est { background: var(--sunken); color: var(--muted); font-weight: 400; cursor: help; }
+.settings-legal { text-align: center; order: 99; }
+.settings-legal a { color: var(--muted); }

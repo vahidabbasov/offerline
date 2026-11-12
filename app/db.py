@@ -1,12 +1,14 @@
 """SQLite storage for Offerline. Every job, CV and letter belongs to one user account."""
 
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "offerline.db"
+# On a server the database lives on a persistent disk; OFFERLINE_DATA_DIR points there.
+DB_PATH = Path(os.environ.get("OFFERLINE_DATA_DIR") or ROOT / "data") / "offerline.db"
 
 STATUSES = ("saved", "applied", "interview", "offer", "closed")
 SCHEMA_VERSION = 7
@@ -131,7 +133,7 @@ def now() -> str:
 
 
 def init() -> None:
-    DB_PATH.parent.mkdir(exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
         version = conn.execute("PRAGMA user_version").fetchone()[0]
         old_profile = conn.execute("SELECT 1 FROM pragma_table_info('profile') WHERE name = 'id'").fetchone()

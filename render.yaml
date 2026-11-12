@@ -1,0 +1,32 @@
+# Render blueprint: one web service with a disk for the database. Render redeploys on every push to main.
+# Keys marked "sync: false" are filled in by hand in Render's dashboard, never stored here.
+services:
+  - type: web
+    name: offerline
+    runtime: docker
+    plan: starter
+    region: virginia
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    disk:
+      name: offerline-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: OFFERLINE_DATA_DIR
+        value: /data
+      - key: AI_DAILY_BUDGET_USD
+        value: "5"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false
+      - key: USAJOBS_API_KEY
+        sync: false
+      - key: USAJOBS_EMAIL
+        sync: false
+      - key: OFFERLINE_CONTACT_EMAIL
+        sync: false

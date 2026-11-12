@@ -32,6 +32,18 @@ to the offer." It runs locally for now; putting it online comes later.
 - On Windows, PowerShell 5.1 mangles quotes passed to native programs and the Bash tool mangles backticks
   and apostrophes in heredocs: for multi-line Python edits, write a script file and run it.
 
+## The live site (Render)
+
+- Hosted on Render (Starter plan + 1 GB disk, region Virginia), set up from `render.yaml` and the
+  `Dockerfile`. Every push to `main` redeploys automatically. Keys are set in Render's dashboard, not in
+  files. The database lives on the disk at `/data` (`OFFERLINE_DATA_DIR`); Render snapshots it daily.
+- On Render (`RENDER` is set): the Free/Pro switch is locked (`ALLOW_PLAN_SWITCH`), links use
+  `RENDER_EXTERNAL_URL` unless `OFFERLINE_BASE_URL` is set, and AI stops for the day once the site spends
+  `AI_DAILY_BUDGET_USD` (default $5). Sign-ups are open to everyone, limited per connection (10/hour,
+  20/day).
+- `/privacy` and `/terms` are plain-English pages (not legal advice); `OFFERLINE_CONTACT_EMAIL` shows a
+  contact address on them.
+
 ## Stack and layout
 
 Python 3.14 + FastAPI + SQLite, plain HTML/CSS/JS front end (no build step), Geist font.
@@ -74,7 +86,8 @@ Python 3.14 + FastAPI + SQLite, plain HTML/CSS/JS front end (no build step), Gei
 
 ## Still to do (owner setup and roadmap)
 
-- Owner setup not done yet: Google sign-in keys, SMTP for reset emails, Adzuna account activation.
+- Owner setup not done yet: Render account and first deploy, SMTP for reset emails (needed for real users),
+  Google sign-in keys (with the live redirect URL), Adzuna account activation.
 - Roadmap: resume tailoring, follow-up and thank-you emails, interview prep, company snapshot, weekly
   summary email and goal, browser extension, forwarding job emails, shift/clearance filters, referral
   reward, payments (Stripe), "Create a CV" (from scratch, not editing uploads), putting the site online.

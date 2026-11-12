@@ -108,7 +108,9 @@ def create_user(conn, email: str, name: str, password_hash: str | None = None, g
 
 
 def base_url() -> str:
-    return os.environ.get("OFFERLINE_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+    # Render sets RENDER_EXTERNAL_URL to the site's address, so links in emails work without extra setup.
+    url = os.environ.get("OFFERLINE_BASE_URL") or os.environ.get("RENDER_EXTERNAL_URL") or "http://127.0.0.1:8000"
+    return url.rstrip("/")
 
 
 # ---------- slowing down guessing and email spam ----------
@@ -155,6 +157,7 @@ def sign_up(body: SignUpIn, request: Request, response: Response):
         raise HTTPException(400, "Enter your name.")
     check_new_password(body.password, email, name)
     _limit(f"signup|{_client(request)}", 10, 3600, "Too many new accounts from this device. Try again in an hour.")
+    _limit(f"signup-day|{_client(request)}", 20, 86400, "Too many new accounts from this device today. Try again tomorrow.")
     with db.connect() as conn:
         existing = conn.execute("SELECT password_hash FROM users WHERE email = ?", (email,)).fetchone()
         if existing:
@@ -163,6 +166,7 @@ def sign_up(body: SignUpIn, request: Request, response: Response):
         user_id = create_user(conn, email, name, password_hash=hash_password(body.password))
         start_session(conn, response, request, user_id)
     _attempts[f"signup|{_client(request)}"].append(time.time())
+    _attempts[f"signup-day|{_client(request)}"].append(time.time())
     return {"ok": True}
 
 

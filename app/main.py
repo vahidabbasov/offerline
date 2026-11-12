@@ -1,6 +1,7 @@
 """Offerline web server. Run with:  python -m uvicorn app.main:app"""
 
 import json
+import os
 import re
 import time
 from datetime import datetime, timedelta
@@ -25,6 +26,10 @@ STATIC = Path(__file__).resolve().parent / "static"
 db.init()
 
 FREE_WEEKLY = {"fit": 3, "letter": 3}
+# The most the whole site may spend on AI in one day, in US dollars. 0 turns the cap off.
+AI_DAILY_BUDGET = float(os.environ.get("AI_DAILY_BUDGET_USD") or 5)
+# The Free/Pro switch in Settings is for testing. On the live site (Render) it stays off until payments exist.
+PLAN_SWITCH = os.environ.get("ALLOW_PLAN_SWITCH", "0" if os.environ.get("RENDER") else "1") == "1"
 PRO_MONTHLY_CAP = 300
 LIMIT_NAMES = {"fit": "fit checks", "letter": "cover letters"}
 
@@ -40,7 +45,21 @@ async def no_stale_pages(request, call_next):
     response = await call_next(request)
     if not request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-cache"
+    # Basic protections: no framing by other sites, no guessing file types, no leaking full URLs.
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if request.url.scheme == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return response
+
+
+@app.get("/healthz")
+def health():
+    """Render checks this to know the site is up."""
+    with db.connect() as conn:
+        conn.execute("SELECT 1")
+    return {"ok": True}
 
 
 @app.exception_handler(ai.AIError)
@@ -69,6 +88,19 @@ def auth_page(request: Request):
 @app.get("/reset")
 def reset_page():
     return FileResponse(STATIC / "auth.html")
+
+
+LEGAL_UPDATED = "November 12, 2026"
+
+
+@app.get("/privacy")
+@app.get("/terms")
+def legal_page(request: Request):
+    contact = os.environ.get("OFFERLINE_CONTACT_EMAIL", "").strip()
+    how = (f'Email <a href="mailto:{contact}">{contact}</a>.' if contact
+           else "Use the Delete account option in Settings to remove your data, or reach the site owner through the sign-in page.")
+    page = (STATIC / f"{request.url.path.strip('/')}.html").read_text(encoding="utf-8")
+    return Response(page.replace("{{UPDATED}}", LEGAL_UPDATED).replace("{{CONTACT}}", how), media_type="text/html")
 
 
 # ---------- helpers ----------
@@ -141,7 +173,21 @@ def usage_summary(conn, user_id: int, plan: str) -> dict:
     }
 
 
+def check_budget(conn) -> None:
+    """Stops AI calls for the day once the whole site has spent AI_DAILY_BUDGET."""
+    if not AI_DAILY_BUDGET:
+        return
+    spent = conn.execute(
+        "SELECT COALESCE(SUM(cost_usd), 0) FROM ai_usage WHERE created_at >= ?", (datetime.now().strftime("%Y-%m-%d"),)
+    ).fetchone()[0]
+    if spent >= AI_DAILY_BUDGET:
+        print(f"[Offerline AI] Today's AI budget of ${AI_DAILY_BUDGET:.2f} is used up (${spent:.2f}). "
+              "Raise AI_DAILY_BUDGET_USD to allow more.", flush=True)
+        raise HTTPException(503, "AI features are resting for today because of high demand. Please try again tomorrow.")
+
+
 def check_limit(conn, user_id: int, plan: str, kind: str) -> None:
+    check_budget(conn)
     usage = usage_summary(conn, user_id, plan)
     if plan == "free" and usage["week_used"][kind] >= FREE_WEEKLY[kind]:
         raise HTTPException(
@@ -216,6 +262,7 @@ def status(user=User):
                 "onboarded": profile["onboarded"],
             },
             "ai_available": ai.is_configured(),
+            "plan_switch": PLAN_SWITCH,
             "has_resume": len(profile["resume_text"].strip()) >= 100,
             "usage": usage_summary(conn, user["id"], profile["plan"]),
         }
@@ -249,6 +296,8 @@ def read_profile(user=User):
 @app.put("/api/profile")
 def update_profile(body: ProfileIn, user=User):
     changes = body.model_dump(exclude_none=True)
+    if "plan" in changes and not PLAN_SWITCH:
+        raise HTTPException(403, "Pro is coming soon. Payments aren't open yet.")
     if "favorite_sites" in changes:
         changes["favorite_sites"] = json.dumps(list(dict.fromkeys(changes["favorite_sites"])))
     if "letter_style" in changes:
@@ -559,10 +608,11 @@ def import_job(body: ImportIn, user=User):
     with db.connect() as conn:
         if job.pop("needs_fields") and ai.is_configured():
             try:
+                check_budget(conn)
                 fields, usage = ai.read_job_fields(job["description"])
                 log_usage(conn, user["id"], "read_fields", False, usage)
                 job.update({k: v for k, v in fields.items() if v})  # The AI reads better, so it wins.
-            except (ai.AIError, ValueError):
+            except (ai.AIError, ValueError, HTTPException):
                 pass  # The guesses above still stand, and the user can edit any field.
         return insert_job(conn, user["id"], job)
 
@@ -700,6 +750,7 @@ def revise_letter(letter_id: int, body: ReviseIn, user=User):
     """Quick edits use the cheap model and don't count toward limits."""
     with db.connect() as conn:
         letter = get_letter(conn, user["id"], letter_id)
+        check_budget(conn)
         text, usage = ai.revise_letter(letter["body"], body.change)
         log_usage(conn, user["id"], "revise", False, usage)
         conn.execute("UPDATE letters SET body = ?, updated_at = ? WHERE id = ?", (text, db.now(), letter_id))

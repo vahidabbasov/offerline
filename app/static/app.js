@@ -1639,7 +1639,13 @@ $("preview-pdf").addEventListener("click", async () => {
 function renderSettings() {
   const p = state.profile;
   const u = state.status.usage;
-  for (const radio of document.querySelectorAll("input[name=plan]")) radio.checked = radio.value === p.plan;
+  // On the live site the plan can't be switched until payments exist.
+  const canSwitch = state.status.plan_switch;
+  for (const radio of document.querySelectorAll("input[name=plan]")) {
+    radio.checked = radio.value === p.plan;
+    radio.disabled = !canSwitch;
+  }
+  $("plan-note").textContent = canSwitch ? "A testing switch until payments are built." : "Pro is coming soon. You're on the Free plan for now.";
 
   const meter = (label, used, limit, note) => h("div", { class: "usage-meter" },
     h("div", { class: "row" }, h("b", {}, label), h("span", { class: "muted" }, `${used} of ${limit}`)),

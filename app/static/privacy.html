@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · Offerline</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/legal.css">
+  <script>try { const t = localStorage.getItem("offerline-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <main class="legal-page">
+    <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="28" height="28"><span>offerline</span></a>
+    <h1>Privacy</h1>
+    <p class="muted">Last updated {{UPDATED}}</p>
+
+    <p>Offerline helps you track job applications, check how well you fit a job, and write cover letters.
+      This page explains, in plain words, what we keep and why.</p>
+
+    <h2>What we keep</h2>
+    <ul>
+      <li><b>Your account:</b> your name and email, and your password stored as a secure hash (we can't read it).
+        If you sign in with Google, we get your name and email from Google.</li>
+      <li><b>What you add:</b> your CVs, the jobs on your board, your notes, your cover letters, and your profile
+        details (like phone, city and work eligibility, only if you fill them in).</li>
+      <li><b>Usage counts:</b> how many fit checks and letters you've used, so plan limits work.</li>
+    </ul>
+
+    <h2>How we use it</h2>
+    <ul>
+      <li>Only to run Offerline for you. We don't sell your data and we don't show ads.</li>
+      <li>When you run a fit check or write a cover letter, your CV and that job's description are sent to
+        <b>Anthropic's Claude</b> to produce the result. Under Anthropic's commercial terms, data sent through its
+        API isn't used to train its models.</li>
+      <li>When you search on Job Sources, the job title and place you typed are sent to job search services
+        (Adzuna, USAJOBS, Remotive, Remote OK, Jobicy). Your name, CV and email are not sent to them.</li>
+      <li>When you add a job from a link, Offerline visits that page to read the job description.</li>
+    </ul>
+
+    <h2>Where it's stored</h2>
+    <p>Your data is stored on servers in the United States run by our hosting provider, Render.
+      Connections to Offerline are encrypted (HTTPS).</p>
+
+    <h2>Cookies</h2>
+    <p>We use one cookie to keep you signed in, and a short-lived one during Google sign-in. No tracking or
+      advertising cookies. Your theme choice is saved in your own browser.</p>
+
+    <h2>Your choices</h2>
+    <ul>
+      <li>You can change or delete any CV, job or letter at any time.</li>
+      <li><b>Delete account</b> in Settings permanently deletes your account and everything in it, right away.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <p>{{CONTACT}}</p>
+
+    <p class="legal-links"><a href="/terms">Terms</a> · <a href="/">Back to Offerline</a></p>
+  </main>
+</body>
+</html>
