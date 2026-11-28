@@ -207,9 +207,16 @@ function renderSidebar() {
       h("div", { class: "row" }, h("b", {}, "Free plan"), h("span", { class: "muted" }, `${left} letters left`)),
       h("div", { class: "meter" }, h("i", { style: `width: ${pct}%` })),
       h("span", { class: "muted small" }, `Resets ${usage.resets}`),
-      ...(state.status.plan_switch ? [h("button", { class: "btn primary small", type: "button", onclick: () => showView("settings") }, "Upgrade to Pro")] : []),
+      h("button", { class: "btn primary small", type: "button", onclick: upgrade }, "Upgrade to Pro"),
     );
   }
+}
+
+const PRO_SOON = ["Pro is coming soon", "We're still building payments. Until then, the Free plan gives you 3 cover letters and 3 fit checks every week."];
+
+function upgrade() {
+  if (state.status.plan_switch) showView("settings");
+  else comingSoon(...PRO_SOON);
 }
 
 function renderKpis(stats) {
@@ -862,7 +869,7 @@ function openAccountMenu() {
     h("div", { class: "menu-sep" }),
     themeRow,
     menuItem("keyboard", "Keyboard shortcuts", () => $("keys-dialog").showModal(), h("kbd", {}, "?")),
-    isPro || !state.status.plan_switch ? null : menuItem("spark", "Upgrade to Pro", () => showView("settings"), h("span", { class: "price-tag" }, "$12/mo"), "upgrade"),
+    isPro ? null : menuItem("spark", "Upgrade to Pro", upgrade, h("span", { class: "price-tag" }, "$12/mo"), "upgrade"),
     h("div", { class: "menu-sep" }),
     menuItem("logout", "Sign out", signOut),
   ], { place: matchMedia("(max-width: 860px)").matches ? "below" : "above", align: matchMedia("(max-width: 860px)").matches ? "end" : "start" });
@@ -1643,7 +1650,6 @@ function renderSettings() {
   const canSwitch = state.status.plan_switch;
   for (const radio of document.querySelectorAll("input[name=plan]")) {
     radio.checked = radio.value === p.plan;
-    radio.disabled = !canSwitch;
   }
   $("plan-note").textContent = canSwitch ? "A testing switch until payments are built." : "Pro is coming soon. You're on the Free plan for now.";
   $("cost-details").hidden = !canSwitch;
@@ -1688,6 +1694,11 @@ $("pw-cancel").addEventListener("click", closePasswordForm);
 
 for (const radio of document.querySelectorAll("input[name=plan]")) {
   radio.addEventListener("change", async () => {
+    if (!state.status.plan_switch) {
+      renderSettings();  // Puts the choice back.
+      comingSoon(...PRO_SOON);
+      return;
+    }
     try {
       state.profile = await api("PUT", "/api/profile", { plan: radio.value });
       await afterProfileChange(radio.value === "pro" ? "Switched to Pro" : "Switched to Free");

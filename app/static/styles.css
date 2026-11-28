@@ -270,6 +270,20 @@ dialog::backdrop { background: rgb(10 14 24 / 0.4); backdrop-filter: blur(2px); 
 .notice { border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line)); background: var(--gold-soft); border-radius: 10px; padding: 11px 13px; font-size: 0.9rem; }
 .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 10px; z-index: 50; max-width: calc(100% - 32px); box-shadow: var(--shadow-lg); font-weight: 500; }
 .toast.error { background: var(--bad); color: #fff; }
+
+/* "Coming soon" card (soon.js) for features that aren't ready on this site yet. */
+.soon { position: fixed; left: 50%; bottom: 24px; z-index: 60; width: min(400px, calc(100% - 32px)); display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 14px; background: var(--panel); color: var(--text); border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line)); border-radius: 14px; box-shadow: var(--shadow-lg); opacity: 0; transform: translate(-50%, 12px) scale(0.98); transition: opacity 0.2s ease, transform 0.2s ease; }
+.soon.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.soon-icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.soon-icon svg { width: 18px; height: 18px; fill: currentColor; }
+.soon-body { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.soon-tag { justify-self: start; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+.soon-title { font-size: 0.98rem; }
+.soon-text { font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+.soon-close { flex: none; width: 28px; height: 28px; margin: -4px -2px 0 0; border: 0; border-radius: 8px; background: none; color: var(--faint); cursor: pointer; display: grid; place-items: center; }
+.soon-close:hover { background: var(--hover); color: var(--text); }
+.soon-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) { .soon { transition: opacity 0.2s ease; transform: translate(-50%, 0); } }
 .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .card, .letter-card { transition: none; } .card:hover, .letter-card:hover { transform: none; } }

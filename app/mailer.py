@@ -6,6 +6,11 @@ import smtplib
 from email.message import EmailMessage
 
 
+def ready() -> bool:
+    """On the live site emails need SMTP settings. On your own computer they're printed in the server window."""
+    return bool(os.environ.get("SMTP_HOST")) or not os.environ.get("RENDER")
+
+
 def send(to: str, subject: str, body: str) -> None:
     host = os.environ.get("SMTP_HOST")
     if not host:

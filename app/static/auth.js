@@ -62,17 +62,35 @@ function setup() {
 
   const first = mode === "signup" ? $("a-name") : mode === "reset" ? $("a-password") : $("a-email");
   first.focus();
-  hideGoogleIfOff();
+  loadSite();
 }
 
-// The Google button only leads to an error until Google sign-in is set up, so hide it until then.
-async function hideGoogleIfOff() {
+// What works on this site. Until we know, everything is treated as working.
+let site = { google: true, email: true };
+async function loadSite() {
   try {
-    if (!(await (await fetch("/api/auth/providers")).json()).google) $("google-block").hidden = true;
+    site = await (await fetch("/api/auth/providers")).json();
   } catch {
-    // Keep the button; it explains the problem if clicked.
+    // Keep the defaults.
   }
 }
+
+const SOON = {
+  google: ["Google sign-in is coming soon", "We're still setting it up. For now, use your email and a password. It only takes a minute."],
+  reset: ["Password reset is coming soon", "We can't send reset emails yet. If you're locked out, you can create a new account for now."],
+};
+
+$("google-btn").addEventListener("click", (e) => {
+  if (site.google) return;
+  e.preventDefault();
+  comingSoon(...SOON.google);
+});
+
+document.querySelector('a[href="/forgot"]').addEventListener("click", (e) => {
+  if (site.email) return;
+  e.preventDefault();
+  comingSoon(...SOON.reset);
+});
 
 $("pw-toggle").addEventListener("click", () => {
   const input = $("a-password");
@@ -94,6 +112,7 @@ $("auth-form").addEventListener("submit", async (e) => {
   if (mode !== "reset" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return showError("Enter a valid email address, like name@example.com.");
   if (mode !== "forgot" && !password) return showError("Enter your password.");
   if ((mode === "signup" || mode === "reset") && password.length < 8) return showError("Use a password with at least 8 characters.");
+  if ((mode === "forgot" || mode === "reset") && !site.email) return comingSoon(...SOON.reset);
 
   const routes = {
     signin: ["/api/auth/signin", { email, password }],

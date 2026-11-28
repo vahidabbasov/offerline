@@ -211,7 +211,7 @@ def me(request: Request):
 
 @router.get("/api/auth/providers")
 def providers():
-    return {"google": google_configured()}
+    return {"google": google_configured(), "email": mailer.ready()}
 
 
 # ---------- forgot and change password ----------
