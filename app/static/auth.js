@@ -62,6 +62,16 @@ function setup() {
 
   const first = mode === "signup" ? $("a-name") : mode === "reset" ? $("a-password") : $("a-email");
   first.focus();
+  hideGoogleIfOff();
+}
+
+// The Google button only leads to an error until Google sign-in is set up, so hide it until then.
+async function hideGoogleIfOff() {
+  try {
+    if (!(await (await fetch("/api/auth/providers")).json()).google) $("google-block").hidden = true;
+  } catch {
+    // Keep the button; it explains the problem if clicked.
+  }
 }
 
 $("pw-toggle").addEventListener("click", () => {

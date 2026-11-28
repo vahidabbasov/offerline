@@ -207,7 +207,7 @@ function renderSidebar() {
       h("div", { class: "row" }, h("b", {}, "Free plan"), h("span", { class: "muted" }, `${left} letters left`)),
       h("div", { class: "meter" }, h("i", { style: `width: ${pct}%` })),
       h("span", { class: "muted small" }, `Resets ${usage.resets}`),
-      h("button", { class: "btn primary small", type: "button", onclick: () => showView("settings") }, "Upgrade to Pro"),
+      ...(state.status.plan_switch ? [h("button", { class: "btn primary small", type: "button", onclick: () => showView("settings") }, "Upgrade to Pro")] : []),
     );
   }
 }
@@ -862,7 +862,7 @@ function openAccountMenu() {
     h("div", { class: "menu-sep" }),
     themeRow,
     menuItem("keyboard", "Keyboard shortcuts", () => $("keys-dialog").showModal(), h("kbd", {}, "?")),
-    isPro ? null : menuItem("spark", "Upgrade to Pro", () => showView("settings"), h("span", { class: "price-tag" }, "$12/mo"), "upgrade"),
+    isPro || !state.status.plan_switch ? null : menuItem("spark", "Upgrade to Pro", () => showView("settings"), h("span", { class: "price-tag" }, "$12/mo"), "upgrade"),
     h("div", { class: "menu-sep" }),
     menuItem("logout", "Sign out", signOut),
   ], { place: matchMedia("(max-width: 860px)").matches ? "below" : "above", align: matchMedia("(max-width: 860px)").matches ? "end" : "start" });
@@ -1646,6 +1646,7 @@ function renderSettings() {
     radio.disabled = !canSwitch;
   }
   $("plan-note").textContent = canSwitch ? "A testing switch until payments are built." : "Pro is coming soon. You're on the Free plan for now.";
+  $("cost-details").hidden = !canSwitch;
 
   const meter = (label, used, limit, note) => h("div", { class: "usage-meter" },
     h("div", { class: "row" }, h("b", {}, label), h("span", { class: "muted" }, `${used} of ${limit}`)),
