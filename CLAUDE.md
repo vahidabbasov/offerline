@@ -34,6 +34,7 @@ to the offer." It runs locally for now; putting it online comes later.
 
 ## The live site (Render + Turso)
 
+- Live at https://offerline-a8dk.onrender.com (offerline.onrender.com is someone else's app).
 - Hosted on Render's Free plan (region Virginia), set up from `render.yaml` and the `Dockerfile`. Every push
   to `main` redeploys automatically. Keys are set in Render's dashboard, not in files. Free plan: sleeps after
   15 idle minutes (about a minute to wake), files are wiped on every restart, outgoing email is blocked.
