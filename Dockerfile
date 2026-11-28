@@ -13,7 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 
-# The database lives on Render's persistent disk, mounted at /data.
+# The local copy of the database. On Render's Free plan it's wiped on restart and downloaded again from Turso.
 ENV OFFERLINE_DATA_DIR=/data
 EXPOSE 8000
 

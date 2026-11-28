@@ -9,3 +9,5 @@ python-docx>=1.1
 fpdf2
 mammoth
 truststore>=0.10
+# Live site database sync (Turso). There is no Windows build; Windows only ever uses the local file.
+pyturso==0.8.4; sys_platform != "win32"

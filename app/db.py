@@ -2,6 +2,7 @@
 
 import os
 import sqlite3
+import threading
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 # On a server the database lives on a persistent disk; OFFERLINE_DATA_DIR points there.
 DB_PATH = Path(os.environ.get("OFFERLINE_DATA_DIR") or ROOT / "data") / "offerline.db"
+
+# On the live site (OFFERLINE_DB=turso) the database file is a copy that is pushed to Turso Cloud after every
+# change, and downloaded again when the server starts. Free hosting wipes its files on every restart, so this
+# is what keeps accounts. Everywhere else it's a plain SQLite file.
+USE_TURSO = os.environ.get("OFFERLINE_DB") == "turso"
 
 STATUSES = ("saved", "applied", "interview", "offer", "closed")
 SCHEMA_VERSION = 7
@@ -135,7 +141,7 @@ def now() -> str:
 def init() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
-        version = conn.execute("PRAGMA user_version").fetchone()[0]
+        version = get_version(conn)
         old_profile = conn.execute("SELECT 1 FROM pragma_table_info('profile') WHERE name = 'id'").fetchone()
         if version == 0 and old_profile:
             # The first version had no accounts and only ever held test data.
@@ -178,11 +184,82 @@ def init() -> None:
             # Version 7: favorite job sites on the Job Sources page.
             if "favorite_sites" not in {r[1] for r in conn.execute("PRAGMA table_info(profile)")}:
                 conn.execute("ALTER TABLE profile ADD COLUMN favorite_sites TEXT NOT NULL DEFAULT '[]'")
-        conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+        set_version(conn, SCHEMA_VERSION)
+    if USE_TURSO:
+        push(_shared)  # The schema itself, the first time.
+
+
+# Turso Cloud doesn't allow changing PRAGMA user_version, so there the version lives in a small table.
+def get_version(conn) -> int:
+    if not USE_TURSO:
+        return conn.execute("PRAGMA user_version").fetchone()[0]
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'schema_version'").fetchone():
+        return 0
+    row = conn.execute("SELECT version FROM schema_version").fetchone()
+    return row[0] if row else 0
+
+
+def set_version(conn, version: int) -> None:
+    if not USE_TURSO:
+        conn.execute(f"PRAGMA user_version = {version}")
+        return
+    conn.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
+    conn.execute("DELETE FROM schema_version")
+    conn.execute("INSERT INTO schema_version (version) VALUES (?)", (version,))
+
+
+# ---------- Turso (live site) ----------
+
+_shared = None  # One connection for the whole server: Turso's sync keeps track of changes per connection.
+_lock = threading.Lock()  # Requests take turns using it. Slow AI calls happen outside, so turns are short.
+
+
+def _open_turso():
+    import turso
+    import turso.sync
+
+    url, token = os.environ.get("TURSO_DATABASE_URL", "").strip(), os.environ.get("TURSO_AUTH_TOKEN", "").strip()
+    if not url or not token:
+        raise RuntimeError("[Offerline DB] OFFERLINE_DB is turso, but TURSO_DATABASE_URL or TURSO_AUTH_TOKEN is empty.")
+    # On a fresh server the local file is empty, so this downloads the whole database from Turso first.
+    conn = turso.sync.connect(str(DB_PATH), remote_url=url, auth_token=token)
+    conn.row_factory = turso.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def push(conn) -> None:
+    """Sends saved changes to Turso. If it fails, they stay in the local file and go with the next push."""
+    try:
+        conn.push()
+    except Exception as e:  # noqa: BLE001  (any network or Turso problem)
+        print(f"[Offerline DB] Couldn't send changes to Turso yet: {e}", flush=True)
+
+
+@contextmanager
+def _turso_connect():
+    global _shared
+    with _lock:
+        if _shared is None:
+            _shared = _open_turso()
+        conn = _shared
+        try:
+            yield conn
+            wrote = conn.in_transaction
+            conn.commit()
+        except BaseException:
+            conn.rollback()  # The connection is shared, so half-done changes must not linger.
+            raise
+        if wrote:
+            push(conn)
 
 
 @contextmanager
 def connect():
+    if USE_TURSO:
+        with _turso_connect() as conn:
+            yield conn
+        return
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")

@@ -32,11 +32,17 @@ to the offer." It runs locally for now; putting it online comes later.
 - On Windows, PowerShell 5.1 mangles quotes passed to native programs and the Bash tool mangles backticks
   and apostrophes in heredocs: for multi-line Python edits, write a script file and run it.
 
-## The live site (Render)
+## The live site (Render + Turso)
 
-- Hosted on Render (Starter plan + 1 GB disk, region Virginia), set up from `render.yaml` and the
-  `Dockerfile`. Every push to `main` redeploys automatically. Keys are set in Render's dashboard, not in
-  files. The database lives on the disk at `/data` (`OFFERLINE_DATA_DIR`); Render snapshots it daily.
+- Hosted on Render's Free plan (region Virginia), set up from `render.yaml` and the `Dockerfile`. Every push
+  to `main` redeploys automatically. Keys are set in Render's dashboard, not in files. Free plan: sleeps after
+  15 idle minutes (about a minute to wake), files are wiped on every restart, outgoing email is blocked.
+- The database is kept in Turso Cloud (`OFFERLINE_DB=turso`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, Free
+  plan): `app/db.py` downloads it on start (`pyturso`'s `turso.sync`), shares one connection behind a lock,
+  and pushes after every commit that wrote something. Keep slow work (AI calls, fetching links) outside
+  `with db.connect()`, or every other request waits. On Turso the schema version is in a `schema_version`
+  table (Turso Cloud doesn't allow setting `PRAGMA user_version`). `pyturso` has no Windows build, so it's
+  skipped there; local computers always use the plain SQLite file. Never put the Turso lines in a local `.env`.
 - On Render (`RENDER` is set): the Free/Pro switch is locked (`ALLOW_PLAN_SWITCH`), links use
   `RENDER_EXTERNAL_URL` unless `OFFERLINE_BASE_URL` is set, and AI stops for the day once the site spends
   `AI_DAILY_BUDGET_USD` (default $5). Sign-ups are open to everyone, limited per connection (10/hour,
@@ -51,7 +57,7 @@ Python 3.14 + FastAPI + SQLite, plain HTML/CSS/JS front end (no build step), Gei
 - `app/main.py`: all API routes (jobs, letters, profile, CVs, search). Every query is scoped by `user_id`.
 - `app/auth.py`: email/password (scrypt), sessions (hashed tokens, HttpOnly cookie), Google OAuth, reset
   emails, rate limits, account deletion.
-- `app/db.py`: schema with `PRAGMA user_version` migrations (now version 7). Add a new `if 0 < version < N`
+- `app/db.py`: schema with `PRAGMA user_version` migrations (now version 7; a table on Turso). Add a new `if 0 < version < N`
   block for every schema change, and bump `SCHEMA_VERSION`.
 - `app/ai.py`: Claude calls. Free plan: `claude-haiku-5-5`; Pro: `claude-sonnet-5-5` with server-side
   fallback. Fit check (JSON schema), cover letters (3 tones, only facts from the CV), quick edits.
@@ -86,7 +92,7 @@ Python 3.14 + FastAPI + SQLite, plain HTML/CSS/JS front end (no build step), Gei
 
 ## Still to do (owner setup and roadmap)
 
-- Owner setup not done yet: Render account and first deploy, SMTP for reset emails (needed for real users),
+- Owner setup not done yet: Turso and Render accounts and first deploy, SMTP for reset emails (needed for real users),
   Google sign-in keys (with the live redirect URL), Adzuna account activation.
 - Roadmap: resume tailoring, follow-up and thank-you emails, interview prep, company snapshot, weekly
   summary email and goal, browser extension, forwarding job emails, shift/clearance filters, referral

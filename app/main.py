@@ -605,15 +605,19 @@ def import_job(body: ImportIn, user=User):
         if value and not job.get(key):
             job[key] = value
 
-    with db.connect() as conn:
-        if job.pop("needs_fields") and ai.is_configured():
-            try:
+    # AI calls happen outside "with db.connect()": on the live site the database is shared and takes turns.
+    usage = None
+    if job.pop("needs_fields") and ai.is_configured():
+        try:
+            with db.connect() as conn:
                 check_budget(conn)
-                fields, usage = ai.read_job_fields(job["description"])
-                log_usage(conn, user["id"], "read_fields", False, usage)
-                job.update({k: v for k, v in fields.items() if v})  # The AI reads better, so it wins.
-            except (ai.AIError, ValueError, HTTPException):
-                pass  # The guesses above still stand, and the user can edit any field.
+            fields, usage = ai.read_job_fields(job["description"])
+            job.update({k: v for k, v in fields.items() if v})  # The AI reads better, so it wins.
+        except (ai.AIError, ValueError, HTTPException):
+            pass  # The guesses above still stand, and the user can edit any field.
+    with db.connect() as conn:
+        if usage:
+            log_usage(conn, user["id"], "read_fields", False, usage)
         return insert_job(conn, user["id"], job)
 
 
@@ -675,7 +679,8 @@ def run_fit_check(job_id: int, user=User):
         if len(job["description"].strip()) < 100:
             raise HTTPException(400, "Add the job description first, so there's something to compare your CV with.")
         check_limit(conn, user["id"], profile["plan"], "fit")
-        result, usage = ai.fit_check(profile, job)
+    result, usage = ai.fit_check(profile, job)
+    with db.connect() as conn:
         log_usage(conn, user["id"], "fit", True, usage)
         conn.execute(
             "UPDATE jobs SET fit_score = ?, fit_json = ?, updated_at = ? WHERE id = ?",
@@ -697,7 +702,9 @@ def write_letter(job_id: int, body: LetterIn, user=User):
         if len(job["description"].strip()) < 100:
             raise HTTPException(400, "Add the job description first, so the letter can be written for this job.")
         check_limit(conn, user["id"], profile["plan"], "letter")
-        text, usage = ai.cover_letter(profile, job, body.tone)
+    text, usage = ai.cover_letter(profile, job, body.tone)
+    with db.connect() as conn:
+        get_job_row(conn, user["id"], job_id)  # Still there?
         log_usage(conn, user["id"], "letter", True, usage)
         stamp = db.now()
         cursor = conn.execute(
@@ -751,7 +758,9 @@ def revise_letter(letter_id: int, body: ReviseIn, user=User):
     with db.connect() as conn:
         letter = get_letter(conn, user["id"], letter_id)
         check_budget(conn)
-        text, usage = ai.revise_letter(letter["body"], body.change)
+    text, usage = ai.revise_letter(letter["body"], body.change)
+    with db.connect() as conn:
+        get_letter(conn, user["id"], letter_id)  # Still there?
         log_usage(conn, user["id"], "revise", False, usage)
         conn.execute("UPDATE letters SET body = ?, updated_at = ? WHERE id = ?", (text, db.now(), letter_id))
         return get_letter(conn, user["id"], letter_id)

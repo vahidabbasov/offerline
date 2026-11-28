@@ -1,21 +1,24 @@
-# Render blueprint: one web service with a disk for the database. Render redeploys on every push to main.
+# Render blueprint: one web service on the Free plan. Render redeploys on every push to main.
 # Keys marked "sync: false" are filled in by hand in Render's dashboard, never stored here.
+# Free plan: the site sleeps after 15 minutes without visitors (the next visit takes about a minute), and
+# its files are wiped on every restart. The database is kept in Turso Cloud (OFFERLINE_DB=turso), so
+# accounts survive: the server downloads it when it starts and sends every change back.
 services:
   - type: web
     name: offerline
     runtime: docker
-    plan: starter
+    plan: free
     region: virginia
     branch: main
     autoDeploy: true
     healthCheckPath: /healthz
-    disk:
-      name: offerline-data
-      mountPath: /data
-      sizeGB: 1
     envVars:
-      - key: OFFERLINE_DATA_DIR
-        value: /data
+      - key: OFFERLINE_DB
+        value: turso
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
       - key: AI_DAILY_BUDGET_USD
         value: "5"
       - key: ANTHROPIC_API_KEY
